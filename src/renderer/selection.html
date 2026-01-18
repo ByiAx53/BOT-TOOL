@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration de Session</title>
+  <link rel="stylesheet" href="css/selection.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #8b5cf6; 
+      --primary-dark: #6d28d9; 
+      --secondary: #a855f7; 
+      --dark: #09090b;
+      --light: #f8fafc;
+      --glass: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+    
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--dark);
+      color: var(--light);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      /* Background moderne avec profondeur */
+      background: radial-gradient(circle at top right, #2e1065, transparent),
+                  radial-gradient(circle at bottom left, #1e1b4b, #09090b);
+    }
+    
+    .bg-grid {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    
+    .container {
+      width: 95%;
+      max-width: 550px;
+      padding: 2.5rem;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(16px);
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      border: 1px solid var(--glass-border);
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2.5rem;
+      background: linear-gradient(to bottom right, #fff, #a1a1aa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+    
+    .config-form {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #a1a1aa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .label-content {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    
+    .mode-cards {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .mode-card {
+      flex: 1;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+    }
+    
+    .mode-card:hover {
+      background: rgba(255,255,255,0.05);
+      transform: translateY(-2px);
+    }
+    
+    .mode-card.active {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+    }
+    
+    .mode-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+      color: #71717a;
+      transition: 0.3s;
+    }
+    
+    .active .mode-icon { color: var(--primary); }
+    .mode-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }
+    .mode-description { font-size: 0.75rem; opacity: 0.5; }
+    
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      outline: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+      transition: 0.2s;
+    }
+
+    #view-count-value {
+      color: var(--primary);
+      font-family: 'Monaco', monospace;
+      font-size: 1.1rem;
+      background: rgba(139, 92, 246, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    
+    .brand-footer {
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--primary);
+      opacity: 0.5;
+      margin-top: 0.8rem;
+      font-weight: 800;
+    }
+
+    .btn-start {
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-start::after {
+      content: "";
+      position: absolute;
+      top: -50%; left: -60%; width: 25%; height: 200%;
+      background: rgba(255,255,255,0.4);
+      transform: rotate(30deg);
+      transition: 0.6s;
+    }
+
+    .btn-start:hover::after { left: 120%; }
+    
+    .btn-cancel {
+      background: var(--glass);
+      color: #fff;
+      border: 1px solid var(--glass-border);
+      border-radius: 0.75rem;
+      padding: 1.2rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-cancel:hover { background: rgba(255,255,255,0.08); color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="container">
+    <h1>Choix du Mode</h1>
+    
+    <div class="config-form">
+      <div class="form-group">
+        <label>
+          <span class="label-content"><i class="fas fa-layer-group"></i> Expérience</span>
+        </label>
+        <div class="mode-cards">
+          <div class="mode-card" data-mode="multiplayer">
+            <div class="mode-icon"><i class="fas fa-users"></i></div>
+            <div class="mode-title">Multijoueur</div>
+            <div class="mode-description">5 par ligne</div>
+          </div>
+          <div class="mode-card" data-mode="warzone">
+            <div class="mode-icon"><i class="fas fa-crosshairs"></i></div>
+            <div class="mode-title">Warzone</div>
+            <div class="mode-description">4 par ligne</div>
+          </div>
+        </div>
+        <select id="game-mode" style="display: none;">
+          <option value="multiplayer">Multijoueur</option>
+          <option value="warzone">Warzone</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="view-count">
+          <span class="label-content"><i class="fas fa-desktop"></i> Vues actives</span>
+          <span id="view-count-value">10</span>
+        </label>
+        <input type="range" id="view-count" min="1" max="44" value="10">
+        <div class="brand-footer">iAxServices</div>
+      </div>
+      
+      <div class="form-group" style="display: grid; grid-template-columns: 1fr 60px; gap: 0.8rem; margin-top: 1rem;">
+        <button id="start-button" class="btn-start">
+          <i class="fas fa-bolt"></i> LANCER LA SESSION
+        </button>
+        <button id="reset-main-defaults" class="btn-cancel" title="Réinitialiser">
+          <i class="fas fa-redo-alt"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/selection.js"></script>
+  <script>
+    // Logique synchronisée avec ton code d'origine
+    const modeCards = document.querySelectorAll('.mode-card');
+    const gameModeSelect = document.getElementById('game-mode');
+    const viewCountInput = document.getElementById('view-count');
+    const viewCountValue = document.getElementById('view-count-value');
+    const resetMainDefaultsBtn = document.getElementById('reset-main-defaults');
+    
+    const mainDefaultSettings = { gameMode: 'multiplayer', viewCount: 10 };
+    
+    function saveAllSettings() {
+      try {
+        const allSettings = {
+          gameMode: gameModeSelect.value,
+          viewCount: parseInt(viewCountInput.value)
+        };
+        localStorage.setItem('userSettings', JSON.stringify(allSettings));
+      } catch (e) {}
+    }
+    
+    function loadSavedSettings() {
+      try {
+        const savedSettings = localStorage.getItem('userSettings');
+        if (savedSettings) {
+          const settings = JSON.parse(savedSettings);
+          if (settings.gameMode) gameModeSelect.value = settings.gameMode;
+          if (settings.viewCount) {
+            viewCountInput.value = settings.viewCount;
+            viewCountValue.textContent = settings.viewCount;
+          }
+        }
+      } catch (e) {}
+      
+      updateActiveCard();
+    }
+
+    function updateActiveCard() {
+      modeCards.forEach(card => {
+        card.classList.remove('active');
+        if (card.dataset.mode === gameModeSelect.value) card.classList.add('active');
+      });
+    }
+    
+    resetMainDefaultsBtn.addEventListener('click', () => {
+      gameModeSelect.value = mainDefaultSettings.gameMode;
+      viewCountInput.value = mainDefaultSettings.viewCount;
+      viewCountValue.textContent = mainDefaultSettings.viewCount;
+      updateActiveCard();
+      saveAllSettings();
+    });
+    
+    modeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        gameModeSelect.value = card.dataset.mode;
+        updateActiveCard();
+        saveAllSettings();
+      });
+    });
+    
+    viewCountInput.addEventListener('input', () => {
+      viewCountValue.textContent = viewCountInput.value;
+      clearTimeout(window.saveTimeout);
+      window.saveTimeout = setTimeout(saveAllSettings, 500);
+    });
+
+    // Initialisation
+    loadSavedSettings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "name": "iax-bot",
+  "version": "1.0.1",
+  "description": "IAX Bot Service BOT TOOLS",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "publish": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.7.3"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "com.iax.services",
+    "productName": "IAX Bot",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ByiAx53",
+        "repo": "BOT-TOOL"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "IAX Bot"
+    },
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "src/main/BOTBO7.exe",
+        "to": "."
+      },
+      {
+        "from": "src/main/config.ini",
+        "to": "."
+      }
+    ]
+  }
+}

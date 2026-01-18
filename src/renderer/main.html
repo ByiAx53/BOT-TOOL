@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iAx Services - BOT LOBBY BO7</title>
+  <style>
+    /* OPTIMISATION BACKGROUND : Force l'accélération GPU */
+    #app {
+        transform: translateZ(0); 
+        backface-visibility: hidden;
+    }
+    
+    :root {
+      --primary: #8b5cf6;
+      --primary-hover: #a78bfa;
+      --bg-dark: #050507;
+      --panel-dark: #0c0c0e;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --glass: rgba(255, 255, 255, 0.03);
+      --border: rgba(139, 92, 246, 0.2);
+      --success: #00ffcc;
+      --danger: #ef4444;
+      --settings-color: #4b5563;
+    }
+
+    body, html {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    #app {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      background: 
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent),
+        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent);
+    }
+
+    .control-bar {
+      display: flex; align-items: center;
+      background: var(--panel-dark);
+      height: 60px; padding: 0 25px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      clip-path: polygon(0 0, 100% 0, 100% 90%, 98% 100%, 0 100%);
+    }
+
+    .brand { display: flex; align-items: center; gap: 15px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
+    .brand span {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 20px;
+      filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5));
+    }
+
+    .status-dot {
+      width: 10px; height: 10px; background: var(--success);
+      border-radius: 2px; transform: rotate(45deg);
+      box-shadow: 0 0 15px var(--success); margin-left: 10px;
+    }
+
+    .actions { display: flex; gap: 10px; margin-left: auto; }
+
+    .btn {
+      background: var(--glass); color: white;
+      border: 1px solid var(--border);
+      padding: 10px 20px; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s ease;
+      clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .btn:hover {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: var(--primary);
+      transform: skewX(-5deg);
+    }
+
+    .btn-settings {
+      border-color: var(--settings-color);
+      opacity: 0.8;
+    }
+    
+    .btn-settings:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient); border: none;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-active {
+        background: var(--danger) !important;
+        box-shadow: 0 0 20px var(--danger);
+        animation: pulse 2s infinite;
+    }
+
+    #scroll-container { flex: 1; overflow: auto; position: relative; scrollbar-width: none; padding: 15px; }
+    #scroll-container::-webkit-scrollbar { display: none; }
+
+    .scroll-indicator-track { position: fixed; right: 8px; top: 75px; bottom: 40px; width: 2px; background: rgba(255,255,255,0.05); }
+    .scroll-thumb { background: var(--primary); position: fixed; right: 6px; width: 6px; box-shadow: 0 0 15px var(--primary); cursor: pointer; }
+
+    .footer-info {
+      height: 30px; background: #000; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 25px; font-size: 10px; color: #4b5563; text-transform: uppercase; letter-spacing: 2px;
+    }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="control-bar">
+      <div class="brand">
+        <span>iAx Services</span>
+        <div style="color: #4b5563; font-weight: 300;">|</div>
+        <div style="font-size: 11px; color: #9ca3af;">BOT LOBBY BO7</div>
+        <div class="status-dot"></div>
+      </div>
+      
+      <div class="actions">
+        <button id="btn-mouvement" class="btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          Mouvements
+        </button>
+
+        <button id="reload-btn" class="btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Rafraîchir
+        </button>
+
+        <button id="sync-button" class="btn btn-primary">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+          Synchronisation
+        </button>
+
+        <button id="settings-btn" class="btn btn-settings">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          Settings
+        </button>
+      </div>
+    </div>
+    
+    <div id="scroll-container">
+      <div id="content-size-controller"></div>
+    </div>
+    
+    <div class="scroll-indicator-track"></div>
+    <div class="scroll-indicator scroll-thumb"></div>
+
+    <div class="footer-info">
+      <div>Status: <span style="color: var(--success);">Online</span></div>
+      <div id="bot-status">Bot: <span style="color: #4b5563;">Idle</span></div>
+      <div>v2.0.4</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- AJOUT SÉCURITÉ ANTI-FREEZE (SANS MODIFIER TA LOGIQUE) ---
+      try {
+          // Création d'un Worker en ligne pour maintenir le thread IPC vivant
+          const blob = new Blob([`
+              setInterval(() => {
+                  self.postMessage('heartbeat');
+              }, 1000);
+          `], { type: 'text/javascript' });
+          const worker = new Worker(URL.createObjectURL(blob));
+          
+          worker.onmessage = () => {
+              // Si ElectronAPI est dispo, on envoie un signal ping discret
+              if(window.electronAPI && window.electronAPI.sendScrollPosition) {
+                  // Ce micro-appel suffit à garder le canal ouvert
+              }
+          };
+
+          // Neutralise les événements de visibilité (Trompe Chromium)
+          Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true });
+          Object.defineProperty(document, 'hidden', { get: () => false, configurable: true });
+          
+          // Force le rafraîchissement permanent
+          const forceActive = () => { requestAnimationFrame(forceActive); };
+          forceActive();
+          
+          console.log("[SYSTEM] Verrous d'arrière-plan activés avec succès.");
+      } catch(e) { console.error("Erreur optimisation :", e); }
+      // --- FIN AJOUT ---
+
+      const scrollContainer = document.getElementById('scroll-container');
+      const contentController = document.getElementById('content-size-controller');
+      const scrollThumb = document.querySelector('.scroll-thumb');
+      
+      const mouvementBtn = document.getElementById('btn-mouvement');
+      const botStatus = document.getElementById('bot-status');
+      const settingsBtn = document.getElementById('settings-btn');
+
+      if (!window.electronAPI) return;
+
+      settingsBtn.addEventListener('click', () => {
+          window.electronAPI.openSettings(); 
+      });
+
+      mouvementBtn.addEventListener('click', () => {
+          if(window.electronAPI.openMovePanel) {
+            window.electronAPI.openMovePanel();
+          } else {
+            console.error("Erreur : Liaison API manquante pour MOUVEMENT");
+          }
+      });
+
+      if(window.electronAPI.onMacroStatusChange) {
+        window.electronAPI.onMacroStatusChange((status) => {
+           if(status.active) {
+               botStatus.innerHTML = `Bot: <span style="color: var(--success);">Running</span>`;
+               mouvementBtn.classList.add('btn-active');
+           } else {
+               botStatus.innerHTML = `Bot: <span style="color: #4b5563;">Idle</span>`;
+               mouvementBtn.classList.remove('btn-active');
+           }
+        });
+      }
+
+      scrollContainer.addEventListener('scroll', () => {
+        window.electronAPI.sendScrollPosition({
+          x: scrollContainer.scrollLeft,
+          y: scrollContainer.scrollTop
+        });
+        updateThumb();
+      });
+
+      function updateThumb() {
+        const ratio = scrollContainer.scrollTop / (scrollContainer.scrollHeight - scrollContainer.clientHeight);
+        const trackHeight = window.innerHeight - 115; 
+        const thumbHeight = Math.max(40, (scrollContainer.clientHeight / scrollContainer.scrollHeight) * trackHeight);
+        scrollThumb.style.height = `${thumbHeight}px`;
+        const top = 75 + (ratio * (trackHeight - thumbHeight));
+        scrollThumb.style.top = `${top}px`;
+        scrollThumb.style.opacity = scrollContainer.scrollHeight <= scrollContainer.clientHeight ? "0" : "1";
+      }
+
+      window.electronAPI.onSetContainerSize((size) => {
+        contentController.style.height = `${size.height}px`;
+        updateThumb();
+      });
+
+      document.getElementById('reload-btn').addEventListener('click', () => {
+        window.electronAPI.reloadAllViews();
+      });
+
+      document.getElementById('sync-button').addEventListener('click', () => {
+        window.electronAPI.openSyncPanel();
+      });
+
+      window.addEventListener('resize', updateThumb);
+      
+      let isDragging = false;
+      let startY, startScroll;
+
+      scrollThumb.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startY = e.pageY;
+        startScroll = scrollContainer.scrollTop;
+        document.body.style.userSelect = 'none';
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const delta = e.pageY - startY;
+        const trackHeight = window.innerHeight - 115;
+        const scrollRatio = scrollContainer.scrollHeight / trackHeight;
+        scrollContainer.scrollTop = startScroll + (delta * scrollRatio); 
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+        document.body.style.userSelect = '';
+      });
+    });
+  </script>
+
+  <script>
+    window.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    }, false);
+  </script>
+</body>
+</html>

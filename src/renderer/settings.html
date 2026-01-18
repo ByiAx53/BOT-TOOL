@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Paramètres du Serveur</title>
+  <style>
+    :root {
+      /* Palette Violette Harmonisée */
+      --primary: #7c3aed;
+      --primary-glow: rgba(124, 58, 237, 0.4);
+      --bg-dark: #050507;
+      --panel-dark: #0c0c0e;
+      --accent-gradient: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%);
+      --glass: rgba(255, 255, 255, 0.03);
+      --border: rgba(139, 92, 246, 0.2);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: transparent !important; 
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .settings-container {
+      width: 90%;
+      max-width: 450px;
+      background-color: var(--panel-dark);
+      border-radius: 12px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(124, 58, 237, 0.1);
+      position: relative;
+      overflow: hidden;
+      background: 
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.15), transparent),
+        var(--panel-dark);
+    }
+
+    .settings-container::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent-gradient);
+    }
+    
+    h2 {
+      color: white;
+      font-size: 1.5rem;
+      margin: 0 0 25px 0;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+    }
+
+    h2::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+    
+    .form-group {
+      margin-bottom: 22px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.05);
+      color: white;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: rgba(124, 58, 237, 0.1);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+    
+    .button-group {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 35px;
+    }
+    
+    button {
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    }
+    
+    button#validateButton {
+      background: var(--accent-gradient);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+    
+    button#validateButton:hover {
+      transform: skewX(-5deg) translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+    }
+    
+    button#cancelButton {
+      background: var(--glass);
+      color: #94a3b8;
+      border: 1px solid var(--border);
+    }
+    
+    button#cancelButton:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      transform: skewX(-5deg);
+      border-color: var(--primary);
+    }
+    
+    .slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: #1e293b;
+      outline: none;
+      margin-top: 15px;
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--primary);
+      transform: rotate(45deg);
+      transition: all 0.2s;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+        transform: rotate(45deg) scale(1.2);
+        background: #a855f7;
+    }
+    
+    #hostBitrateValue, #playerBitrateValue {
+        color: var(--primary);
+        font-family: monospace;
+        font-size: 14px;
+        float: right;
+        text-shadow: 0 0 5px var(--primary-glow);
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-container">
+    <h2>Settings</h2>
+    
+    <div class="form-group">
+      <label for="serverOption">Serveur</label>
+      <select name="serverOption" id="serverOption">
+        <option value="default">Défaut</option>
+        <option value="kr">Corée</option>
+        <option value="pl">Pologne</option>
+        <option value="sg">Singapour</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="resolutionOption">Résolution</label>
+      <select name="resolutionOption" id="resolutionOption">
+        <option value="720p">720p (Performance)</option>
+        <option value="1080p">1080p (Qualité)</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="hostBitrateSlider">Bitrate Host <span id="hostBitrateValue">5</span> Mbps</label>
+      <input type="range" id="hostBitrateSlider" name="hostBitrateSlider" 
+             min="0.2" max="15" step="0.1" value="5" class="slider">
+    </div>
+    
+    <div class="form-group">
+      <label for="playerBitrateSlider">Bitrate Player <span id="playerBitrateValue">0.5</span> Mbps</label>
+      <input type="range" id="playerBitrateSlider" name="playerBitrateSlider" 
+             min="0.2" max="15" step="0.1" value="0.5" class="slider">
+    </div>
+    
+    <div class="button-group">
+      <button id="cancelButton">Annuler</button>
+      <button id="validateButton">Valider</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("hostBitrateSlider").addEventListener("input", function() {
+      document.getElementById("hostBitrateValue").textContent = this.value;
+    });
+    
+    document.getElementById("playerBitrateSlider").addEventListener("input", function() {
+      document.getElementById("playerBitrateValue").textContent = this.value;
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        const savedSettings = localStorage.getItem("BetterXcloud");
+        if (savedSettings) {
+          const settings = JSON.parse(savedSettings);
+          if (settings["server.bypassRestriction"] === "kr") {
+            document.getElementById("serverOption").value = "kr";
+          } else if (settings["server.bypassRestriction"] === "pl") {
+            document.getElementById("serverOption").value = "pl";
+          } else if (settings["server.bypassRestriction"] === "sg") {
+            document.getElementById("serverOption").value = "sg";
+          } else {
+            document.getElementById("serverOption").value = "default";
+          }
+          
+          if (settings["stream.video.resolution"]) {
+            document.getElementById("resolutionOption").value = settings["stream.video.resolution"];
+          }
+          
+          if (settings["host.bitrate"]) {
+            const hostBitrateMbps = settings["host.bitrate"] / 1000000;
+            document.getElementById("hostBitrateSlider").value = hostBitrateMbps;
+            document.getElementById("hostBitrateValue").textContent = hostBitrateMbps;
+          }
+          
+          if (settings["player.bitrate"]) {
+            const playerBitrateMbps = settings["player.bitrate"] / 1000000;
+            document.getElementById("playerBitrateSlider").value = playerBitrateMbps;
+            document.getElementById("playerBitrateValue").textContent = playerBitrateMbps;
+          }
+        }
+      } catch (error) {
+        console.error("Erreur lors du chargement:", error);
+      }
+    });
+    
+    function injectBetterXcloudSettings(settings) {
+      try {
+        localStorage.setItem("BetterXcloud", JSON.stringify(settings));
+        if (window.electronAPI && window.electronAPI.closeWindow) {
+          window.electronAPI.closeWindow();
+        } else {
+          window.close();
+        }
+      } catch (error) {
+        console.error("Erreur injection:", error);
+      }
+    }
+    
+    document.getElementById("validateButton").addEventListener("click", function () {
+      var selectedServer = document.querySelector('select[name="serverOption"]').value;
+      var selectedResolution = document.querySelector('select[name="resolutionOption"]').value;
+      var hostBitrate = parseFloat(document.getElementById("hostBitrateSlider").value) * 1000000;
+      var playerBitrate = parseFloat(document.getElementById("playerBitrateSlider").value) * 1000000;
+      
+      var settings = {};
+      if (selectedServer === "kr") {
+        settings["server.bypassRestriction"] = "kr";
+        settings["server.region"] = "KoreaCentral";
+      } else if (selectedServer === "pl") {
+        settings["server.bypassRestriction"] = "pl";
+        settings["server.region"] = "PolandCentral";
+      } else if (selectedServer === "sg") {
+        settings["server.bypassRestriction"] = "sg";
+        settings["server.region"] = "Singapore";
+      } else {
+        settings["server.bypassRestriction"] = "off";
+        settings["server.region"] = "default";
+      }
+      
+      settings["stream.video.resolution"] = selectedResolution;
+      settings["host.bitrate"] = hostBitrate;
+      settings["player.bitrate"] = playerBitrate;
+      
+      injectBetterXcloudSettings(settings);
+    });
+    
+    document.getElementById("cancelButton").addEventListener("click", function() {
+      if (window.electronAPI && window.electronAPI.closeWindow) {
+        window.electronAPI.closeWindow();
+      } else {
+        window.close();
+      }
+    });
+  </script>
+</body>
+</html>

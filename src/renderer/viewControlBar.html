@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #4c1d95; 
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .control-bar {
+      height: 26px; /* Légèrement plus haut pour un look plus aéré */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      /* Dégradé plus profond et bordure fine */
+      background: linear-gradient(to right, #6d28d9, #4c1d95);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .label {
+      font-size: 10px;
+      font-weight: 800;
+      flex: 1;
+      text-transform: uppercase; /* Look plus pro/industriel */
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.9;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 4px; /* Plus d'espace entre les boutons */
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.05); /* Fond subtil par défaut */
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px; /* Coins arrondis modernes */
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .action-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px); /* Petit effet de levée */
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Style spécifique pour le bouton X (Supprimer) */
+    .close-btn:hover {
+      background-color: #ef4444 !important; /* Rouge moderne */
+      border-color: #f87171 !important;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+      color: white;
+    }
+    
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const label = urlParams.get('label') || 'Bot';
+      const viewId = urlParams.get('viewId') || '0';
+      
+      document.getElementById('view-label').textContent = label;
+
+      // Reload
+      document.getElementById('reload-btn').addEventListener('click', () => {
+        if (window.electronAPI && window.electronAPI.reloadView) {
+          window.electronAPI.reloadView(viewId);
+        }
+      });
+
+      // Fullscreen
+      document.getElementById('fullscreen-btn').addEventListener('click', () => {
+        window.electronAPI.toggleFullscreen();
+      });
+
+      // SUPPRIMER LE BOT (X)
+      document.getElementById('close-btn').addEventListener('click', () => {
+        if (confirm(`Supprimer ${label} ?`)) {
+          if (window.electronAPI && window.electronAPI.removeView) {
+            window.electronAPI.removeView(viewId);
+          }
+        }
+      });
+    });
+  </script>
+</head>
+<body>
+  <div class="control-bar">
+    <div id="view-label" class="label"></div>
+    
+    <div class="btn-group">
+      <button id="reload-btn" class="action-btn" title="Recharger">
+        <span>🔄</span>
+      </button>
+      
+      <button id="fullscreen-btn" class="action-btn" title="Plein écran">
+        <span>⛶</span>
+      </button>
+      
+      <button id="close-btn" class="action-btn close-btn" title="Supprimer ce bot">
+        <span style="font-weight: bold; font-size: 13px;">✕</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>

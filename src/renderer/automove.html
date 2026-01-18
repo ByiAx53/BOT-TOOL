@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration Automove - iAx Services</title>
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --bg-dark: #050507;
+      --panel-dark: #0c0c0e;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --border: rgba(139, 92, 246, 0.2);
+      --glass: rgba(255, 255, 255, 0.05);
+      --success: #00ffcc;
+      --error: #ff4d4d;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      margin: 0; padding: 20px;
+      user-select: none;
+      overflow-y: auto;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 15px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .header h1 {
+      font-size: 14px; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--primary); margin: 0;
+    }
+
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .section-title {
+      grid-column: span 2; background: rgba(139, 92, 246, 0.1);
+      padding: 8px 12px; border-left: 3px solid var(--primary);
+      font-size: 11px; text-transform: uppercase; font-weight: bold; margin-top: 10px;
+    }
+
+    .input-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .input-group label {
+      font-size: 10px; color: #9ca3af; text-transform: uppercase;
+      display: flex; justify-content: space-between;
+    }
+
+    .input-group label span { color: var(--primary); font-weight: bold; }
+
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; background: rgba(255,255,255,0.1);
+      height: 4px; border-radius: 2px; outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+      background: var(--primary); cursor: pointer; border: 2px solid var(--bg-dark);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    input[type=number] {
+      background: var(--glass); border: 1px solid var(--border);
+      color: white; padding: 8px; border-radius: 4px; outline: none; font-size: 12px;
+    }
+
+    /* FOOTER ADAPTÉ AVEC 2 LIGNES POUR LES NOUVEAUX BOUTONS */
+    .footer-actions {
+      margin-top: 30px; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 15px; 
+      padding-bottom: 20px;
+    }
+
+    .button-row {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 15px; font-size: 10px; font-weight: 800;
+      text-transform: uppercase; cursor: pointer; border: 1px solid var(--border);
+      background: var(--glass); color: white;
+      clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .btn:hover { background: rgba(139, 92, 246, 0.2); border-color: var(--primary); }
+    
+    .btn-stop { border-color: var(--error); color: var(--error); }
+    .btn-stop:hover { background: rgba(255, 77, 77, 0.1); }
+    
+    .btn-activate { border-color: var(--success); color: var(--success); }
+    .btn-activate:hover { background: rgba(0, 255, 204, 0.1); }
+
+    .btn-save { border-color: var(--primary); color: #fff; }
+    
+    .btn-primary { 
+        background: var(--accent-gradient); border: none;
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        flex: 1.5; /* Plus large */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>[Configuration Automove]</h1>
+    <span style="font-size: 10px; color: #4b5563;">V2.1.0</span>
+  </div>
+
+  <div class="config-grid" id="main-content">
+    <div class="section-title">Probabilités d'actions (%)</div>
+    
+    <div class="input-group">
+      <label>Jump Chance <span id="jump_chance_val">5%</span></label>
+      <input type="range" id="jump_chance" min="0" max="100" value="5" oninput="updatePct(this.id, this.value)">
+    </div>
+
+    <div class="input-group">
+      <label>Shoot Chance <span id="shoot_chance_val">2%</span></label>
+      <input type="range" id="shoot_chance" min="0" max="100" value="2" oninput="updatePct(this.id, this.value)">
+    </div>
+
+    <div class="input-group">
+      <label>ADS Chance <span id="ads_chance_val">4%</span></label>
+      <input type="range" id="ads_chance" min="0" max="100" value="4" oninput="updatePct(this.id, this.value)">
+    </div>
+
+    <div class="input-group">
+      <label>Strafe Chance <span id="strafe_chance_val">25%</span></label>
+      <input type="range" id="strafe_chance" min="0" max="100" value="25" oninput="updatePct(this.id, this.value)">
+    </div>
+
+    <div class="section-title">Intensités & Durées</div>
+    
+    <div class="input-group">
+      <label>Look Intensity</label>
+      <input type="number" id="look_intensity" step="0.1" value="1.0">
+    </div>
+
+    <div class="input-group">
+      <label>Move Intensity</label>
+      <input type="number" id="move_intensity" step="0.1" value="5.0">
+    </div>
+
+    <div class="input-group">
+      <label>Shoot Duration (sec)</label>
+      <input type="number" id="shoot_duration" step="0.1" value="0.3">
+    </div>
+
+    <div class="input-group">
+      <label>Min Break (sec)</label>
+      <input type="number" id="min_break_duration" value="2">
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <div class="button-row">
+        <button class="btn btn-stop" id="stop-bot">Désactiver</button>
+        <button class="btn btn-activate" id="activate-bot">Activer</button>
+    </div>
+
+    <div class="button-row">
+        <button class="btn btn-save" id="save-config">Sauvegarder</button>
+        <button class="btn btn-primary" id="start-bot">Appliquer & Lancer</button>
+    </div>
+  </div>
+
+  <script>
+    function updatePct(id, val) {
+        const span = document.getElementById(id + '_val');
+        if(span) span.innerText = val + '%';
+    }
+
+    const getValues = () => ({
+      jump_chance: parseInt(document.getElementById('jump_chance').value) / 100,
+      shoot_chance: parseInt(document.getElementById('shoot_chance').value) / 100,
+      ads_chance: parseInt(document.getElementById('ads_chance').value) / 100,
+      strafe_chance: parseInt(document.getElementById('strafe_chance').value) / 100,
+      look_intensity: parseFloat(document.getElementById('look_intensity').value),
+      move_intensity: parseFloat(document.getElementById('move_intensity').value),
+      shoot_duration: parseFloat(document.getElementById('shoot_duration').value),
+      min_break_duration: parseInt(document.getElementById('min_break_duration').value),
+      enabled: true
+    });
+
+    // --- BOUTON STOP ---
+    document.getElementById('stop-bot').addEventListener('click', () => {
+      if (window.electronAPI) {
+          window.electronAPI.toggleMacro({ enabled: false });
+      }
+    });
+
+    // --- BOUTON ACTIVER (SANS SAUVEGARDER) ---
+    document.getElementById('activate-bot').addEventListener('click', () => {
+      const config = getValues();
+      if (window.electronAPI) {
+          window.electronAPI.toggleMacro({ enabled: true, config: config });
+      }
+    });
+
+    // --- BOUTON SAUVEGARDER ---
+    document.getElementById('save-config').addEventListener('click', () => {
+      localStorage.setItem('automove_config', JSON.stringify(getValues()));
+      alert('Configuration enregistrée localement !');
+    });
+
+    // --- BOUTON APPLIQUER & LANCER ---
+    document.getElementById('start-bot').addEventListener('click', () => {
+      const config = getValues();
+      if (window.electronAPI) {
+          window.electronAPI.toggleMacro({ enabled: true, config: config });
+      }
+    });
+
+    window.addEventListener('load', () => {
+      const saved = localStorage.getItem('automove_config');
+      if (saved) {
+        const config = JSON.parse(saved);
+        Object.keys(config).forEach(key => {
+          const el = document.getElementById(key);
+          if (el) {
+            el.value = el.type === 'range' ? config[key] * 100 : config[key];
+            updatePct(key, el.value);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
